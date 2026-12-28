@@ -7,6 +7,7 @@
 # Teach Yourself Computer Science (2027 Edition)
 
 **Live site:** [labs.anaskhan.me/tycs](https://labs.anaskhan.me/tycs/)
+**74-second claymation explainer:** [Watch MP4 on CDN](https://cdn.anaskhan.me/debut/gallery/tycs-2027.mp4) | [Debut Gallery](https://labs.anaskhan.me/debut/gallery/)
 
 An independent, open-source self-study CS syllabus for working engineers and AI-assisted builders, backed by 29 primary 2026 labor-market and systems reports. Covers 12 subjects with live-verified links, dark mode, a 3-month fast track, and a copyable `AGENTS.md` tutor prompt.
 
