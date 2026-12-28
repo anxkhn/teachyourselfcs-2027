@@ -81,6 +81,20 @@ const jsonLd = {
         document.documentElement.setAttribute('data-theme', theme);
       })();
     </script>
+    <script is:inline>
+      (function (c, l, a, r, i, t, y) {
+        if (c.location.hostname !== 'labs.anaskhan.me') return;
+        if (navigator.webdriver || /bot|crawl|spider|headless|lighthouse|preview|uptime/i.test(navigator.userAgent)) return;
+        c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments); };
+        t = l.createElement(r);
+        t.async = 1;
+        t.src = 'https://www.clarity.ms/tag/' + i;
+        y = l.getElementsByTagName(r)[0];
+        y.parentNode.insertBefore(t, y);
+        c[a]('set', 'project', 'tycs');
+        c[a]('set', 'edition', '2027');
+      })(window, document, 'clarity', 'script', '100443pnyfx');
+    </script>
   </head>
   <body data-clarity-unmask="true">
     <header class="topbar">
@@ -172,6 +186,24 @@ const jsonLd = {
 
           if (typeof window.clarity === 'function') {
             window.clarity('event', 'theme_toggle_' + next);
+          }
+        });
+
+        // Track high-intent clicks & collapsible toggles in Clarity
+        document.addEventListener('click', function (e) {
+          if (typeof window.clarity !== 'function') return;
+          const target = e.target && e.target.closest ? e.target.closest('a, button, summary') : null;
+          if (!target) return;
+          if (target.id === 'copy-agent-prompt') {
+            window.clarity('event', 'copy_agent_prompt');
+            window.clarity('upgrade', 'copy_agent_prompt');
+          } else if (target.tagName === 'A' && target.hasAttribute('download')) {
+            window.clarity('event', 'download_agents_md');
+            window.clarity('upgrade', 'download_agents_md');
+          } else if (target.tagName === 'SUMMARY') {
+            window.clarity('event', 'toggle_details');
+          } else if (target.tagName === 'A' && target.hostname && target.hostname !== window.location.hostname) {
+            window.clarity('event', 'outbound_' + target.hostname.replace(/[^a-z0-9]/gi, '_'));
           }
         });
       })();
