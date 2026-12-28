@@ -1,0 +1,75 @@
+---
+import type { Subject } from '../data/types';
+
+interface Props {
+  subject: Subject;
+}
+
+const { subject } = Astro.props;
+---
+
+<section class="subject" id={subject.id}>
+  <div class="subject-header">
+    <h3 class="subject-title">
+      {subject.number}. {subject.title}{' '}
+      {subject.isNewIn2027 && <span class="new-mark">New in 2027</span>}
+    </h3>
+    <span class="subject-meta">
+      {subject.hoursMinViable} minimum, {subject.hoursFull} full
+    </span>
+  </div>
+
+  <p>{subject.whyNow}</p>
+
+  <dl class="subject-spec">
+    <dt>Primary book</dt>
+    <dd>
+      <a href={subject.primaryBook.url} target="_blank" rel="noopener noreferrer">
+        {subject.primaryBook.title}
+      </a>
+      {subject.primaryBook.author && <p>{subject.primaryBook.author}</p>}
+      {subject.primaryBook.note && <p>{subject.primaryBook.note}</p>}
+    </dd>
+    <dt>Primary lectures</dt>
+    <dd>
+      <a href={subject.primaryCourse.url} target="_blank" rel="noopener noreferrer">
+        {subject.primaryCourse.title}
+      </a>
+      {subject.primaryCourse.author && <p>{subject.primaryCourse.author}</p>}
+      {subject.primaryCourse.note && <p>{subject.primaryCourse.note}</p>}
+    </dd>
+    <dt>Flagship project</dt>
+    <dd>
+      <a href={subject.flagshipProject.url} target="_blank" rel="noopener noreferrer">
+        {subject.flagshipProject.title}
+      </a>
+      {subject.flagshipProject.note && <p>{subject.flagshipProject.note}</p>}
+    </dd>
+    <dt>AI study rule</dt>
+    <dd>{subject.aiStudyRule}</dd>
+    <dt>Minimum viable</dt>
+    <dd>{subject.minViableCheckpoint}</dd>
+    <dt>Deep mastery</dt>
+    <dd>{subject.deepMasteryCheckpoint}</dd>
+  </dl>
+
+  <details>
+    <summary>Vetted alternatives ({subject.alternatives.length})</summary>
+    <ul class="alt-list">
+      {subject.alternatives.map((alt) => (
+        <li>
+          <span class="alt-label">{alt.label}</span>
+          <a href={alt.url} target="_blank" rel="noopener noreferrer">
+            <strong>{alt.title}</strong>
+          </a>
+          {alt.author && <span> ({alt.author})</span>}: {alt.why}
+        </li>
+      ))}
+    </ul>
+  </details>
+
+  <details>
+    <summary>What changed since 2020</summary>
+    <p>{subject.changelog2020to2027}</p>
+  </details>
+</section>

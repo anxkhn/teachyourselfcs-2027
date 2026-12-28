@@ -1,0 +1,53 @@
+---
+interface Props {
+  promptText: string;
+}
+
+const { promptText } = Astro.props;
+---
+
+<section id="agent-kit" aria-labelledby="agent-section">
+  <p>
+    Paste this prompt into Claude Code, OpenCode, Cursor, or ChatGPT, or save it as
+    <code>AGENTS.md</code> in your study repository. It turns your AI assistant into a strict CS
+    tutor that quizzes your mental models, reviews your labs, and refuses to rob you of the hard
+    thinking.
+  </p>
+
+  <div class="agent-actions">
+    <button type="button" id="copy-agent-prompt" class="btn btn-primary" aria-live="polite">
+      Copy agent prompt
+    </button>
+    <a href="./agent-prompt.md" download="AGENTS.md" class="btn">Download AGENTS.md</a>
+  </div>
+
+  <pre id="agent-prompt-code" class="agent-prompt" tabindex="0" aria-label="Agent prompt"><code>{promptText}</code></pre>
+
+  <p class="agent-links">
+    Plain-text versions: <a href="./llms.txt">llms.txt</a>,{' '}
+    <a href="./curriculum.md">curriculum.md</a>,{' '}
+    <a href="./agent-prompt.md">agent-prompt.md</a>
+  </p>
+</section>
+
+<script is:inline>
+  (function () {
+    const btn = document.getElementById('copy-agent-prompt');
+    const code = document.getElementById('agent-prompt-code');
+    if (!btn || !code) return;
+    const original = btn.textContent;
+    let resetTimer;
+    btn.addEventListener('click', async function () {
+      try {
+        await navigator.clipboard.writeText(code.textContent || '');
+        btn.textContent = 'Copied';
+      } catch (e) {
+        btn.textContent = 'Copy failed';
+      }
+      clearTimeout(resetTimer);
+      resetTimer = setTimeout(function () {
+        btn.textContent = original;
+      }, 1800);
+    });
+  })();
+</script>

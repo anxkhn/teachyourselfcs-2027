@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.astro/
+.DS_Store
+*.log
+
+# Third-party downloaded reports and local verification scratch
+research/reports/
+research/.notary/

@@ -1,0 +1,233 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SubjectCard from '../components/SubjectCard.astro';
+import AgentKit from '../components/AgentKit.astro';
+import { subjects } from '../data/subjects';
+import { blsProjections, headlineStats, reportCitations } from '../data/reports';
+import { agentTutorPrompt } from '../data/agentPrompt';
+
+const macroReports = reportCitations.filter((r) => r.category === 'macro');
+const techReports = reportCitations.filter((r) => r.category === 'tech');
+---
+
+<BaseLayout>
+  <h1>Teach Yourself Computer Science (2027 Edition)</h1>
+
+  <p class="lead">
+    <strong>Why a 2027 edition?</strong> Seven years after the May 2020 update of
+    <a href="https://teachyourselfcs.com">teachyourselfcs.com</a>, several classic links are dead,
+    university courses have moved to RISC-V and modern systems labs, and AI coding agents now write
+    routine code. This independent successor keeps the one-pick discipline of the original and
+    updates the syllabus for 2027–2032, backed by 29 primary 2026 reports and studies.
+  </p>
+
+  <h2 id="tldr">TL;DR</h2>
+  <p>
+    Study all 12 subjects below in roughly the order shown, pairing one primary book, one lecture
+    series, and one flagship hands-on project. Aim for <strong>25–40 hours</strong> per subject for
+    a working <em>Minimum Viable</em> foundation, or <strong>110–150 hours</strong> for
+    <em>Deep Mastery</em>.
+  </p>
+
+  <div class="table-wrap">
+    <table class="overview" role="table">
+      <thead role="rowgroup">
+        <tr role="row">
+          <th scope="col" role="columnheader">#</th>
+          <th scope="col" role="columnheader">Subject</th>
+          <th scope="col" role="columnheader">Primary book</th>
+          <th scope="col" role="columnheader">Primary lectures</th>
+          <th scope="col" role="columnheader">Flagship project</th>
+        </tr>
+      </thead>
+      <tbody role="rowgroup">
+        {subjects.map((s) => (
+          <tr role="row">
+            <td role="cell">{s.number}</td>
+            <td role="cell">
+              <a href={`#${s.id}`}><strong>{s.shortTitle}</strong></a>{' '}
+              {s.isNewIn2027 && <span class="new-mark">New</span>}
+            </td>
+            <td role="cell" data-label="Book"><a href={s.primaryBook.url} target="_blank" rel="noopener noreferrer">{s.primaryBook.title}</a></td>
+            <td role="cell" data-label="Lectures"><a href={s.primaryCourse.url} target="_blank" rel="noopener noreferrer">{s.primaryCourse.title}</a></td>
+            <td role="cell" data-label="Project"><a href={s.flagshipProject.url} target="_blank" rel="noopener noreferrer">{s.flagshipProject.title}</a></td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="fast-track">If you only have 3 months</h2>
+  <p>
+    If 12 subjects feels like too much right now, spend 90 days on three areas that change how you
+    design, debug, and review AI-generated systems:
+  </p>
+  <ol>
+    <li>
+      <strong>Month 1: How machines actually run.</strong> Read Chapters 1–3 and 6 of
+      <a href="#architecture">CS:APP (3rd Ed.)</a> and finish Bomb Lab + Cache Lab, plus the core
+      virtualization and concurrency chapters of <a href="#os">OSTEP</a>.
+    </li>
+    <li>
+      <strong>Month 2: How distributed and data systems fail.</strong> Read
+      <a href="#distributed">Designing Data-Intensive Applications (2nd Ed., 2026)</a> on
+      replication, partitioning, transactions, and consistency, and solve the first three
+      <a href="https://fly.io/dist-sys/" target="_blank" rel="noopener noreferrer">Fly.io Gossip Glomers</a> challenges.
+    </li>
+    <li>
+      <strong>Month 3: Trust, verification, and AI systems.</strong> Read
+      <a href="#security">Berkeley CS 161</a> (memory safety, crypto, web) + write a Hypothesis
+      property-based test suite on an unfamiliar codebase, then build a minimal crash-safe
+      <a href="#ai-systems">agent harness</a> with an append-only event log and 10 eval tasks.
+    </li>
+  </ol>
+
+  <h2 id="job-market">CS careers in 2026–2032: what 2026 data shows</h2>
+  <p>
+    Every subject in this guide was checked against 2026 labor-market, security, and systems
+    research (26 verified 2026 PDFs plus the 2026 Stack Overflow, GitHub Octoverse, and JetBrains
+    surveys). The numbers show a clear split: routine coding roles are shrinking while systems,
+    security, infrastructure, and verification work keep growing.
+  </p>
+
+  <div class="stat-grid">
+    {headlineStats.map((item) => (
+      <div class="stat">
+        <div class="stat-number">{item.number}</div>
+        <div class="stat-label">{item.label}</div>
+      </div>
+    ))}
+  </div>
+
+  <h3>US Bureau of Labor Statistics projections (2025–2035, published August 2026)</h3>
+  <p>
+    Pure code translation (<em>Computer programmers</em>) is projected to decline, while roles
+    anchored in systems design, security, infrastructure (+25.1% industry growth), data, and CS
+    research continue to expand.
+  </p>
+
+  <div class="table-wrap">
+    <table class="figures">
+      <thead>
+        <tr>
+          <th scope="col">Occupation</th>
+          <th scope="col">2025–2035 change</th>
+          <th scope="col">2025 median US wage</th>
+          <th scope="col">Annual openings</th>
+        </tr>
+      </thead>
+      <tbody>
+        {blsProjections.map((row) => (
+          <tr>
+            <th scope="row">{row.role}</th>
+            <td>{row.change}</td>
+            <td>{row.medianWage}</td>
+            <td>{row.openingsPerYear}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Four lessons from 2026 studies</h3>
+  <ul>
+    <li>
+      <strong>No mass-unemployment wave yet, but junior hiring is compressed.</strong> Both
+      Anthropic Economic Index (Dec 2026) and Yale Budget Lab (May 2026) find no broad unemployment
+      spike yet, while Stanford ADP payroll data (Aug 2026) and MIT/Microsoft Research (Nov 2026)
+      show junior coding-heavy hiring took the clearest hit. Shipped systems projects are now the
+      clearest proof of work.
+    </li>
+    <li>
+      <strong>Throughput is cheap; verification is the bottleneck.</strong> GitHub Octoverse 2026
+      recorded 17.9 billion pushes, yet Stack Overflow 2026 reports only 6.6% of developers trust AI
+      for important decisions, and Anthropic (Jan 2026) found engineers can fully delegate only
+      0–20% of tasks.
+    </li>
+    <li>
+      <strong>Agents still struggle on deep systems, performance, and GPU kernels.</strong> In
+      late-2026 benchmarks, the best coding agent recovered only 42% of microservice performance
+      regressions (<em>MicroPerf-Bench</em>), verified LLM GPU kernels dropped to 0.88x PyTorch
+      speed (<em>KernelBench-Verified</em>), and performance/bug-fix PRs had the worst merge rates
+      (MSR 2026).
+    </li>
+    <li>
+      <strong>Using AI to skip the struggle hurts learning.</strong> In <em>How AI Impacts Skill
+      Formation</em> (Shen &amp; Tamkin, Nov 2026), learners who relied on AI while studying a new
+      library scored 15.4% lower on evaluations with no speed gain. Practitioners across 2026
+      <code>r/ExperiencedDevs</code>, <code>r/MachineLearning</code>, and Hacker News threads echo
+      the same failure modes: error-paste loops without reading stack traces, "AI slop" PRs from
+      authors who cannot explain their own code, and silent precision bugs (like <code>bf16</code> vs
+      <code>fp32</code> accumulation in GPU kernels). That is why CMU 15-445, Stanford CS336, and
+      MIT 6.566 all require writing core labs unaided first.
+    </li>
+  </ul>
+
+  <details>
+    <summary>Full 2026 evidence bibliography ({reportCitations.length} highlighted primary sources)</summary>
+    <p>
+      Every source below was published in 2026. The complete 29-source bibliography and local PDF
+      notes live in <code>research/SYNTHESIS.md</code> in the repository.
+    </p>
+    <h4>Macro labor &amp; economic studies</h4>
+    <ul class="alt-list">
+      {macroReports.map((r) => (
+        <li>
+          <a href={r.url} target="_blank" rel="noopener noreferrer"><strong>{r.title}</strong></a>
+          {' '}({r.org}, {r.year}): {r.keyFinding}
+        </li>
+      ))}
+    </ul>
+    <h4>AI agents, security, learning &amp; systems studies</h4>
+    <ul class="alt-list">
+      {techReports.map((r) => (
+        <li>
+          <a href={r.url} target="_blank" rel="noopener noreferrer"><strong>{r.title}</strong></a>
+          {' '}({r.org}, {r.year}): {r.keyFinding}
+        </li>
+      ))}
+    </ul>
+  </details>
+
+  <h2 id="agent-section">Study with an AI coding agent</h2>
+  <AgentKit promptText={agentTutorPrompt} />
+
+  <h2 id="curriculum">The 12 subject guides</h2>
+  <p>
+    Each subject gives you <strong>one primary path</strong> (book + lectures + flagship project),
+    an explicit <strong>AI study rule</strong>, clear <strong>Minimum Viable</strong> vs
+    <strong>Deep Mastery</strong> checkpoints, and collapsible <strong>vetted alternatives</strong>
+    so you can customize without drowning in links.
+  </p>
+
+  {subjects.map((subject) => (
+    <SubjectCard subject={subject} />
+  ))}
+
+  <h2 id="faq">Frequently asked questions</h2>
+
+  <h3>Why still write core labs by hand if AI agents can code?</h3>
+  <p>
+    Because reading explanations creates the illusion of mastery, and 2026 research shows relying on
+    AI while learning cuts comprehension scores by 15.4% (Shen &amp; Tamkin, 2026). Once you can
+    debug a Raft consensus failure, a page-table fault, or a CUDA roofline bottleneck yourself, you
+    are much better at directing and auditing AI agents on production systems.
+  </p>
+
+  <h3>Do I need expensive hardware or GPUs?</h3>
+  <p>
+    Subjects 1 through 9 and 11 run on any modern laptop (RISC-V labs like <code>xv6-riscv</code>
+    and <em>Operating System in 1,000 Lines</em> run cleanly in QEMU on Apple Silicon and Linux).
+    Only parts of Subject 10 (CS336 Assignment 2) and Subject 12 (CS149 Assignment 3) benefit from a
+    rented cloud GPU for a few dollars per lab; Apple Silicon users can also use Tiny-LLM and CPU
+    SIMD assignments first.
+  </p>
+
+  <h3>How is this related to the original teachyourselfcs.com?</h3>
+  <p>
+    This is an independent, open-source spiritual successor inspired by Oz Nova and Myles Byrne's
+    <a href="https://teachyourselfcs.com">teachyourselfcs.com</a>. All prose, 2026–2032 labor-market
+    research, updated course verifications, and the three new 2027 pillars (AI &amp; ML Systems,
+    Security &amp; Verification, and Parallel &amp; GPU Computing) are original work.
+  </p>
+</BaseLayout>
